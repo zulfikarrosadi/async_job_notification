@@ -1,0 +1,43 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model NotificationJob {
+  id             Int       @id @default(autoincrement())
+  channel        String
+  recipient      String
+  message        String    @db.Text
+  status         JobStatus
+  attempts       Int       @default(0)
+  maxAttempts    Int       @default(5) @map("max_attempts")
+  nextRunAt      DateTime  @map("next_run_at") @db.Timestamp()
+  idempotencyKey String    @unique @map("idempotency_key")
+  lastError      String?   @db.Text @map("last_error")
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt      DateTime? @map("updated_at") @db.Timestamp()
+  processedAt    DateTime? @map("processed_at") @db.Timestamp()
+
+  @@map("notification_jobs")
+}
+
+enum JobStatus {
+  PENDING
+  PROCESSING
+  RETRY
+  SUCCESS
+  FAILED
+
+  @@map("Status")
+}
