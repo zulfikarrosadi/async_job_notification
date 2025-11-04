@@ -1,0 +1,25 @@
+{
+  "name": "async_job_notif",
+  "type": "module",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "db:push": "npx prisma db push",
+    "db:generate": "npx prisma generate",
+    "api:dev": "node --watch api.js",
+    "api": "node api.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "zulfikar rosadi",
+  "license": "ISC",
+  "dependencies": {
+    "@prisma/client": "^6.18.0",
+    "dotenv": "^17.2.3",
+    "express": "^5.1.0",
+    "zod": "^4.1.12"
+  },
+  "devDependencies": {
+    "prisma": "^6.18.0"
+  }
+}
