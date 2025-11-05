@@ -3,7 +3,7 @@ import { createJobSchema } from "./schema-validation.js";
 import z from "zod";
 
 const prisma = new PrismaClient();
-const DUPLICATE_KEY_VIOLATION = 'P2002';
+const DUPLICATE_KEY_VIOLATION = "P2002";
 
 /**
  * @typedef {z.infer<typeof createJobSchema>} CreateJobRequest
@@ -28,7 +28,7 @@ export async function createJob(data) {
         select: { id: true, status: true },
       });
 
-      return result
+      return result;
     }
 
     const newJob = await prisma.notificationJob.create({
@@ -45,9 +45,12 @@ export async function createJob(data) {
 
     return newJob;
   } catch (error) {
-    if(error instanceof Prisma.PrismaClientKnownRequestError) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError) {
       if (error.code === DUPLICATE_KEY_VIOLATION) {
-        console.warn("Idempotency key hit, returning existing job for key:", data.idempotency_key);
+        console.warn(
+          "Idempotency key hit, returning existing job for key:",
+          data.idempotency_key,
+        );
         const existingJob = await prisma.notificationJob.findUnique({
           where: {
             idempotencyKey: data.idempotency_key,

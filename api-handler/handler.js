@@ -21,7 +21,7 @@ export async function handleCreateJob(req, res) {
       attempts: result.attempts,
     });
   } catch (error) {
-    console.log(error)
+    console.log(error);
     return res.status(500).json({
       status: "fail",
       message: "Something went wrong, please try again later",
@@ -49,7 +49,7 @@ export async function handleObservability(req, res) {
       failed: 0,
     };
     for (const job of jobCount) {
-      stats[job.status.toLowerCase()] = job._count.id
+      stats[job.status.toLowerCase()] = job._count.id;
     }
     stats.avg_attempts_success = avgSuccess._avg.attempts || 0;
 
