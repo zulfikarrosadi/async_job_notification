@@ -114,7 +114,8 @@ async function processJob(job) {
         },
       });
     } else {
-      const baseSecond = Math.pow(BASE_EXP_BACKOFF_SECOND, job.attempts + 1);
+      const newAttempts = job.attempts + 1
+      const baseSecond = Math.pow(BASE_EXP_BACKOFF_SECOND, newAttempts);
       const jitter = Math.random() * baseSecond * JITTER_PERCENTAGE;
       const nextRun = new Date(
         new Date().getTime() + (baseSecond + jitter) * 1000,
