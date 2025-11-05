@@ -1,6 +1,7 @@
 # Async Job Notification
 
 Kirim email atau sms secara asinkron dengan exponential backoff menggunakan Express dan MySQL
+> pengiriman email atau sms akan disimulasikan dengan logger
 
 ## Setup
 1. Install dependency
