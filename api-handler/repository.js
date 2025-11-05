@@ -25,7 +25,13 @@ export async function createJob(data) {
           recipient: data.recipient,
           nextRunAt: new Date(),
         },
-        select: { id: true, status: true },
+        select: {
+          id: true,
+          status: true,
+          attempts: true,
+          lastError: true,
+          nextRunAt: true,
+        },
       });
 
       return result;
@@ -40,7 +46,13 @@ export async function createJob(data) {
         recipient: data.recipient,
         nextRunAt: new Date(),
       },
-      select: { id: true, status: true },
+      select: {
+        id: true,
+        status: true,
+        attempts: true,
+        lastError: true,
+        nextRunAt: true,
+      },
     });
 
     return newJob;
@@ -55,7 +67,13 @@ export async function createJob(data) {
           where: {
             idempotencyKey: data.idempotency_key,
           },
-          select: { id: true, status: true },
+          select: {
+            id: true,
+            status: true,
+            attempts: true,
+            lastError: true,
+            nextRunAt: true,
+          },
         });
 
         if (existingJob) {

@@ -1,6 +1,7 @@
 import z from "zod";
 import { createJobSchema } from "./schema-validation.js";
 import { createJob, getJobCount } from "./repository.js";
+import { JobStatus } from "../generated/prisma/enums.ts";
 
 /**
  * @typedef {z.infer<typeof createJobSchema>} CreateJobRequest
@@ -15,11 +16,22 @@ export async function handleCreateJob(req, res) {
   try {
     const result = await createJob(req.body);
 
-    return res.status(201).json({
+    const response = {
       job_id: result.id,
       status: result.status,
       attempts: result.attempts,
-    });
+    };
+    switch (result.status) {
+      case JobStatus.RETRY:
+        response.next_run_at = result.nextRunAt;
+        break;
+      case JobStatus.FAILED:
+        response.last_error = result.lastError;
+      default:
+        break;
+    }
+
+    return res.status(201).json(response);
   } catch (error) {
     console.log(error);
     return res.status(500).json({
