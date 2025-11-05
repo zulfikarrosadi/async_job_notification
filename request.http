@@ -1,0 +1,24 @@
+### Enqueue New job
+POST http://localhost:3000/api/notifications
+Content-Type: application/json
+
+{
+  "recipient": "user@example.com",
+  "channel": "email",
+  "message": "Halo dari sistem worker!",
+  "idempotency_key": "12"
+}
+
+### Get job status based on idempotency_key
+POST http://localhost:3000/api/notifications
+Content-Type: application/json
+
+{
+  "recipient": "user@example.com",
+  "channel": "email",
+  "message": "Halo dari sistem worker!",
+  "idempotency_key": "12"
+}
+
+### Stats
+GET http://localhost:3000/internal/queue/stats
