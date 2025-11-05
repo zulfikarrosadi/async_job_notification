@@ -20,7 +20,7 @@ model NotificationJob {
   recipient      String
   message        String    @db.Text
   status         JobStatus
-  attempts       Int       @default(0)
+  attempts       Int       @default(1)
   maxAttempts    Int       @default(5) @map("max_attempts")
   nextRunAt      DateTime  @map("next_run_at") @db.Timestamp()
   idempotencyKey String?   @unique @map("idempotency_key")
