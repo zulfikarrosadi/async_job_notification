@@ -29,7 +29,7 @@ Daripada menggunakan tools eksternal, saya menggunakan tabel `notification_jobs`
 
 **Mengapa**: Ini menyederhanakan deployment (tidak perlu mengelola servis lain) dan memungkinkan kita menggunakan fitur transaksional database (ACID) untuk menjamin konsistensi data.
 
-### Penjadwalan Retry dengan next_run_at
+### Penjadwalan Retry dengan `next_run_at`
 Saat job gagal dan perlu dicoba lagi, saya tidak mengandalkan perhitungan INTERVAL yang rumit di sisi database.
 
 **Mengapa**: Melakukan kalkulasi backoff (misal POW(2, attempts)) di dalam kueri SELECT sangat tidak efisien, membebani database, dan tidak bisa diindeks.
@@ -72,14 +72,14 @@ LIMIT 1
 FOR UPDATE SKIP LOCKED;
 ```
 ### Cara Kerja `FOR UPDATE SKIP LOCKED`:
-`FOR UPDATE`: Memberi tahu database, "Baris apa pun yang saya temukan, kunci baris itu. Worker lain tidak boleh mengubah atau menguncinya sampai transaksi saya selesai."
+1. `FOR UPDATE`: Memberi tahu database, "Baris apa pun yang saya temukan, kunci baris itu. Worker lain tidak boleh mengubah atau menguncinya sampai transaksi saya selesai."
 
-`SKIP LOCKED`:Jika Worker A sudah mengunci Job 123, dan Worker B datang, Worker B tidak akan menunggu Worker A selesai. Ia akan melewati Job 123 yang terkunci dan langsung mencari job berikutnya yang tersedia (misal Job 124).
+1. `SKIP LOCKED`:Jika Worker A sudah mengunci Job 123, dan Worker B datang, Worker B tidak akan menunggu Worker A selesai. Ia akan melewati Job 123 yang terkunci dan langsung mencari job berikutnya yang tersedia (misal Job 124).
 
-Klaim Job: Worker yang berhasil mendapat lock (misal Worker A pada Job 123) kemudian menjalankan `tx.notificationJob.update()` untuk mengubah statusnya menjadi PROCESSING.
+1. Klaim Job: Worker yang berhasil mendapat lock (misal Worker A pada Job 123) kemudian menjalankan `tx.notificationJob.update()` untuk mengubah statusnya menjadi PROCESSING.
 
-Commit Transaksi: Transaksi ditutup. Lock dilepas.
+1. Commit Transaksi: Transaksi ditutup. Lock dilepas.
 
-Proses: Baru setelah transaksi selesai, worker dengan aman memproses job di luar transaksi (agar tidak menahan lock database terlalu lama).
+1. Proses: Baru setelah transaksi selesai, worker dengan aman memproses job di luar transaksi (agar tidak menahan lock database terlalu lama).
 
-Hasil: Mekanisme ini menjamin bahwa satu job hanya bisa "diklaim" oleh satu worker pada satu waktu, bahkan jika ratusan worker berjalan secara paralel.
+1. Hasil: Mekanisme ini menjamin bahwa satu job hanya bisa "diklaim" oleh satu worker pada satu waktu, bahkan jika ratusan worker berjalan secara paralel.
