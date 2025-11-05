@@ -1,6 +1,6 @@
 import z from "zod";
 import { createJobSchema } from "./schema-validation.js";
-import { createJob } from "./repository.js";
+import { createJob, getJobCount } from "./repository.js";
 
 /**
  * @typedef {z.infer<typeof createJobSchema>} CreateJobRequest
@@ -29,5 +29,33 @@ export async function handleCreateJob(req, res) {
         error: error.message || error,
       },
     });
+  }
+}
+
+/**
+ * Get job metrix
+ *
+ * @param {import('express').Request} req
+ * @param {import('express').Response} res
+ */
+export async function handleObservability(req, res) {
+  try {
+    const { jobCount, avgSuccess } = await getJobCount();
+    const stats = {
+      pending: 0,
+      retry: 0,
+      processing: 0,
+      success: 0,
+      failed: 0,
+    };
+    for (const job of jobCount) {
+      stats[job.status.toLowerCase()] = job._count.id
+    }
+    stats.avg_attempts_success = avgSuccess._avg.attempts || 0;
+
+    return res.status(200).json(stats);
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({ error: error });
   }
 }

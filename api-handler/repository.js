@@ -73,3 +73,36 @@ export async function createJob(data) {
     throw error;
   }
 }
+
+export async function getJobCount() {
+  try {
+    const jobCount = await prisma.notificationJob.groupBy({
+      by: ["status"],
+      _count: {
+        id: true,
+      },
+    });
+    const avgSuccess = await prisma.notificationJob.aggregate({
+      where: {
+        status: JobStatus.SUCCESS,
+      },
+      _avg: {
+        attempts: true,
+      },
+    });
+
+    return { jobCount, avgSuccess };
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientInitializationError ||
+      error instanceof Prisma.PrismaClientRustPanicError ||
+      error instanceof Prisma.PrismaClientValidationError
+    ) {
+      console.error("Internal Prisma issue:", error);
+      throw new Error("Internal database error");
+    }
+
+    console.error("Unexpected error:", error);
+    throw error;
+  }
+}
